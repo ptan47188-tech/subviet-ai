@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SubViệt AI Studio — Việt Sub Video YouTube Chuẩn Ngữ Cảnh</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            surface: {
+              950: '#070b14',
+              900: '#0d1322',
+              850: '#121a2e',
+              800: '#172138',
+              700: '#22304f',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar for dark mode aesthetics */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d1322;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #273452;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3b4f7a;
+    }
+
+    /* Subtitle text shadow for sharp cinema-grade readability */
+    .subtitle-text-shadow {
+      text-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.95),
+        0 2px 6px rgba(0, 0, 0, 0.85),
+        0 0 1px rgba(0, 0, 0, 1);
+    }
+
+    /* Smooth active cue highlight transition */
+    .cue-card {
+      transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .cue-card-active {
+      background-color: rgba(99, 102, 241, 0.14) !important;
+      border-color: rgba(129, 140, 248, 0.65) !important;
+      box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.25), 0 6px 20px -6px rgba(99, 102, 241, 0.35);
+    }
+
+    /* Toast animation */
+    @keyframes slideInUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .toast-enter {
+      animation: slideInUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Prevent horizontal bounce on mobile */
+    html, body {
+      overflow-x: hidden;
+      background-color: #070b14;
+      color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Ensure YouTube iframe fills 16:9 wrapper cleanly */
+    #yt-player-mount iframe {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      inset: 0;
+      border: 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-surface-950 text-slate-100 font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <!-- =====================================================================
+       TOP NAVIGATION HEADER
+  ====================================================================== -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-surface-950/85 backdrop-blur-xl">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0">
+          <!-- Subtitles + Sparkle SVG Icon -->
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h6m-8 8h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 14l.7 1.3L18 16l-1.3.7L16 18l-.7-1.3L14 16l1.3-.7L16 14z" fill="currentColor" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">SubViệt AI Studio</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-400/25">Gemini AI</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block truncate">Dịch phụ đề YouTube chuẩn ngữ cảnh &amp; xưng hô</p>
+        </div>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- Try Sample Video Quick CTA -->
+        <button
+          id="btn-header-sample"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition active:scale-95"
+          title="Nạp sẵn video YouTube mẫu cùng phụ đề tiếng Anh để thử ngay"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="hidden xs:inline sm:inline">Dùng thử video mẫu</span>
+          <span class="xs:hidden sm:hidden">Mẫu</span>
+        </button>
+
+        <!-- Saved Projects History Button -->
+        <button
+          id="btn-open-history"
+          type="button"
+          class="relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium bg-surface-800 hover:bg-surface-700 text-slate-200 border border-white/10 transition active:scale-95"
+          title="Lịch sử các dự án đã lưu"
+        >
+          <svg class="w-4 h-4 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="hidden md:inline">Dự án</span>
+          <span id="history-count-badge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-indigo-500 text-[10px] font-bold text-white flex items-center justify-center">0</span>
+        </button>
+
+        <!-- Settings Button -->
+        <button
+          id="btn-open-settings"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium bg-surface-800 hover:bg-surface-700 text-slate-200 border border-white/10 transition active:scale-95"
+          title="Cài đặt API Key &amp; tùy chọn"
+        >
+          <svg class="w-4 h-4 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="hidden md:inline">Cài đặt</span>
+          <span id="custom-key-dot" class="hidden w-2 h-2 rounded-full bg-emerald-400" title="Đang dùng API Key cá nhân"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN WORKSPACE (RESPONSIVE 2-COLUMN ON DESKTOP, STACKED ON MOBILE)
+  ====================================================================== -->
+  <main class="max-w-[1600px] mx-auto px-3 sm:px-5 py-3 sm:py-5">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+
+      <!-- =================================================================
+           LEFT COLUMN: YOUTUBE PLAYER + SUBTITLE OVERLAY + DISPLAY CONTROLS
+      ================================================================== -->
+      <section class="lg:col-span-7 xl:col-span-7 flex flex-col gap-3.5 lg:sticky lg:top-20">
+
+        <!-- YouTube Link Input Bar -->
+        <div class="bg-surface-900 border border-white/10 rounded-2xl p-2.5 sm:p-3 shadow-xl shadow-black/20">
+          <form id="form-load-video" class="flex flex-col sm:flex-row gap-2">
+            <div class="relative flex-1 min-w-0">
+              <div class="absolute inset-y-0 left-3 flex items-center pointer-events-none text-rose-500">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                </svg>
+              </div>
+              <input
+                id="input-yt-url"
+                type="text"
+                placeholder="Dán link YouTube (watch?v=, youtu.be/, shorts/) hoặc Video ID..."
+                class="w-full pl-10 pr-9 py-2.5 bg-surface-950 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition"
+                autocomplete="off"
+              />
+              <button
+                id="btn-clear-url"
+                type="button"
+                class="hidden absolute inset-y-0 right-2.5 flex items-center text-slate-500 hover:text-slate-300"
+                title="Xóa ô nhập"
+              >
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <button
+              type="submit"
+              class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/25 transition active:scale-95 shrink-0 flex items-center justify-center gap-1.5"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+              </svg>
+              <span>Tải video</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- 16:9 YouTube Video Container with Floating Subtitle Overlay -->
+        <div class="relative w-full aspect-video bg-black rounded-2xl overflow-hidden border border-white/10 shadow-2xl shadow-black/50 group">
+          <!-- YouTube IFrame Mount Point -->
+          <div id="yt-player-mount" class="absolute inset-0 w-full h-full"></div>
+
+          <!-- Empty State Cover (shown before any video is loaded) -->
+          <div id="player-empty-state" class="absolute inset-0 z-10 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-surface-900 via-surface-950 to-indigo-950/40">
+            <div class="w-16 h-16 rounded-2xl bg-indigo-500/10 border border-indigo-400/20 flex items-center justify-center mb-4">
+              <svg class="w-8 h-8 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <h2 class="text-base sm:text-lg font-bold text-white mb-1.5">Sẵn sàng Việt sub mọi video YouTube</h2>
+            <p class="text-xs sm:text-sm text-slate-400 max-w-md mb-5 leading-relaxed">
+              Dán link YouTube ở phía trên, nạp phụ đề gốc (SRT, VTT hoặc Bản chép lời YouTube) và để AI dịch chuẩn ngữ cảnh, đúng vai vế xưng hô.
+            </p>
+            <button
+              id="btn-empty-sample"
+              type="button"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 text-white shadow-lg shadow-indigo-600/30 transition active:scale-95"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Dùng thử video mẫu ngay</span>
+            </button>
+          </div>
+
+          <!-- Real-Time Synchronized Subtitle Overlay (pointer-events-none so video controls remain clickable) -->
+          <div
+            id="subtitle-overlay-wrapper"
+            class="pointer-events-none absolute inset-x-0 bottom-9 sm:bottom-12 z-20 flex flex-col items-center justify-end px-3 sm:px-8 text-center transition-all duration-150"
+          >
+            <div
+              id="subtitle-overlay-box"
+              class="hidden max-w-[94%] rounded-xl px-3.5 py-1.5 sm:px-4 sm:py-2 backdrop-blur-[2px] transition-opacity duration-100"
+              style="background-color: rgba(0, 0, 0, 0.72);"
+            >
+              <p id="overlay-vi-text" class="font-semibold text-white subtitle-text-shadow leading-snug whitespace-pre-line"></p>
+              <p id="overlay-src-text" class="hidden text-amber-200/95 subtitle-text-shadow leading-snug mt-0.5 whitespace-pre-line font-normal"></p>
+            </div>
+          </div>
+
+          <!-- Live Playback Time & Status Pill (top-right subtle badge when active) -->
+          <div id="player-status-pill" class="hidden pointer-events-none absolute top-2.5 right-2.5 z-20 px-2.5 py-1 rounded-lg bg-black/65 backdrop-blur-md border border-white/10 text-[11px] font-mono text-slate-200 flex items-center gap-1.5">
+            <span id="player-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span id="player-time-display">00:00</span>
+          </div>
+        </div>
+
+        <!-- Subtitle Display & Timing Controls Bar -->
+        <div class="bg-surface-900 border border-white/10 rounded-2xl p-3 sm:p-4 shadow-xl shadow-black/20">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+
+            <!-- Left Group: Bilingual Toggle + Font Size + Background Opacity -->
+            <div class="flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <!-- Bilingual Toggle Switch -->
+                <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                  <div class="relative">
+                    <input id="toggle-bilingual" type="checkbox" class="sr-only peer" checked />
+                    <div class="w-10 h-5.5 bg-surface-700 peer-focus:ring-2 peer-focus:ring-indigo-500/40 rounded-full peer peer-checked:bg-indigo-600 transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4.5 after:w-4.5 after:transition-all peer-checked:after:translate-x-4.5 h-5 w-9 after:h-4 after:w-4 peer-checked:after:translate-x-4"></div>
+                  </div>
+                  <span class="text-xs sm:text-sm font-medium text-slate-200">Song ngữ (Việt + Gốc)</span>
+                </label>
+
+                <!-- Font Size Stepper -->
+                <div class="flex items-center gap-1.5 bg-surface-950 border border-white/10 rounded-xl px-2 py-1">
+                  <span class="text-[11px] text-slate-400 mr-0.5">Cỡ chữ</span>
+                  <button id="btn-font-dec" type="button" class="w-7 h-7 rounded-lg bg-surface-800 hover:bg-surface-700 text-slate-200 font-bold text-xs flex items-center justify-center active:scale-95 transition" title="Giảm cỡ chữ">A-</button>
+                  <span id="label-font-size" class="text-xs font-mono text-indigo-300 w-9 text-center">18px</span>
+                  <button id="btn-font-inc" type="button" class="w-7 h-7 rounded-lg bg-surface-800 hover:bg-surface-700 text-slate-200 font-bold text-xs flex items-center justify-center active:scale-95 transition" title="Tăng cỡ chữ">A+</button>
+                </div>
+              </div>
+
+              <!-- Background Opacity Slider -->
+              <div class="flex items-center gap-3">
+                <label for="slider-bg-opacity" class="text-xs text-slate-400 whitespace-nowrap">Độ mờ nền chữ</label>
+                <input
+                  id="slider-bg-opacity"
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="72"
+                  class="flex-1 h-1.5 bg-surface-700 rounded-lg appearance-none cursor-pointer accent-indigo-500"
+                />
+                <span id="label-bg-opacity" class="text-xs font-mono text-slate-300 w-9 text-right">72%</span>
+              </div>
+            </div>
+
+            <!-- Right Group: Subtitle Time Offset Fine-Tuning -->
+            <div class="flex flex-col justify-between gap-2 sm:border-l sm:border-white/10 sm:pl-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-300 flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  Chỉnh độ trễ phụ đề
+                </span>
+                <span id="label-time-offset" class="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-surface-950 border border-white/10 text-emerald-400">0.0s</span>
+              </div>
+              <div class="grid grid-cols-5 gap-1.5">
+                <button data-offset="-0.5" type="button" class="btn-offset py-2 rounded-xl text-xs font-mono font-medium bg-surface-800 hover:bg-surface-700 text-slate-200 border border-white/5 active:scale-95 transition">-0.5s</button>
+                <button data-offset="-0.1" type="button" class="btn-offset py-2 rounded-xl text-xs font-mono font-medium bg-surface-800 hover:bg-surface-700 text-slate-200 border border-white/5 active:scale-95 transition">-0.1s</button>
+                <button data-offset="reset" type="button" class="btn-offset py-2 rounded-xl text-xs font-semibold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-400/25 active:scale-95 transition">0s</button>
+                <button data-offset="0.1" type="button" class="btn-offset py-2 rounded-xl text-xs font-mono font-medium bg-surface-800 hover:bg-surface-700 text-slate-200 border border-white/5 active:scale-95 transition">+0.1s</button>
+ 
