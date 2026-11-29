@@ -1,0 +1,2247 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SubViệt AI — Dịch mọi từ ngữ & phụ đề YouTube miễn phí</title>
+  <style>
+    :root {
+      --bg: #0b0e17;
+      --card: #131826;
+      --card-2: #1a2133;
+      --border: #26304a;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active { opacity: 0.8; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: #065f46; border-color: var(--accent); color: #d1fae5; }
+    .btn-danger { background: #7f1d1d; border-color: var(--danger); color: #fee2e2; }
+    .btn-warn { background: #78350f; border-color: var(--warn); color: #fef3c7; }
+    .btn-sm { padding: 6px 10px; font-size: 13px; border-radius: 8px; }
+    .btn-icon { padding: 8px 10px; min-width: 40px; min-height: 40px; }
+
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%;
+      background: #0e1320;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+      line-height: 1.45;
+    }
+
+    .hidden { display: none !important; }
+
+    /* TOP BAR */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: #0f1422;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #fff;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: #064e3b;
+      color: #a7f3d0;
+      border: 1px solid var(--accent);
+    }
+
+    .mode-pill.ai {
+      background: #1e1b4b;
+      color: #c7d2fe;
+      border-color: var(--primary);
+    }
+
+    /* MAIN LAYOUT */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .muted { color: var(--muted); font-size: 13px; }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 680px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .field:last-child { margin-bottom: 0; }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .drawer {
+      background: #101625;
+      border: 1px solid #374569;
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .info-box {
+      background: #0e1726;
+      border: 1px solid #2a3b5c;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+
+    /* MAIN MODE SWITCHER */
+    .main-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .main-nav-btn {
+      padding: 11px 12px;
+      font-size: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+
+    .main-nav-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* QUICK TEXT TRANSLATOR */
+    .result-box {
+      background: #0c1220;
+      border: 1px solid #2e3d5e;
+      border-radius: 10px;
+      padding: 12px;
+      min-height: 100px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 15px;
+      color: #f8fafc;
+    }
+
+    /* VIDEO PLAYER + SUBTITLE OVERLAY */
+    .player-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #05070c;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .player-inner {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    #yt-player { width: 100%; height: 100%; }
+
+    .player-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      gap: 10px;
+      background: #0d1220;
+    }
+
+    .sub-overlay {
+      position: absolute;
+      left: 4%;
+      right: 4%;
+      bottom: 8%;
+      z-index: 12;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+    }
+
+    .sub-box {
+      display: inline-block;
+      max-width: 100%;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.78);
+      color: #ffffff;
+      font-weight: 600;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .sub-vi { color: #ffffff; font-size: 18px; }
+    .sub-orig { color: #cbd5e1; font-size: 13px; font-weight: 500; margin-top: 2px; }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .switch-label input { width: 18px; height: 18px; accent-color: var(--primary); }
+
+    .pill-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #0e1320;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+
+    .pill-group button {
+      border: none;
+      background: transparent;
+      padding: 5px 9px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    /* PROGRESS BAR */
+    .progress-wrap {
+      margin-top: 10px;
+      background: #0e1320;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #1e293b;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.2s ease;
+    }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+    }
+
+    .tab-btn {
+      white-space: nowrap;
+      padding: 8px 12px;
+      font-size: 13px;
+      background: #0e1320;
+      border-color: var(--border);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* SUBTITLE LIST */
+    .sub-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .sub-item {
+      background: #0f1422;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .sub-item.active-cue {
+      border-color: var(--accent);
+      background: #102024;
+    }
+
+    .sub-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sub-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #93c5fd;
+      background: #172036;
+      padding: 2px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .sub-orig-line {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .sub-vi-line {
+      font-size: 15px;
+      color: #fff;
+      font-weight: 500;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .sub-vi-empty { font-size: 13px; color: #64748b; font-style: italic; }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* HISTORY */
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #0e1320;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .history-meta { min-width: 0; flex: 1; }
+
+    .history-name {
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* TOAST */
+    .toast-stack {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 14px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .toast-msg {
+      max-width: 520px;
+      width: 100%;
+      background: #172036;
+      color: #f8fafc;
+      border: 1px solid var(--primary);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      pointer-events: auto;
+    }
+
+    .toast-msg.ok { border-color: var(--accent); background: #0d2621; }
+    .toast-msg.err { border-color: var(--danger); background: #2b1216; }
+    .toast-msg.warn { border-color: var(--warn); background: #2a1f0e; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="2" y="4" width="20" height="16" rx="3" />
+            <path d="M6 12h4M14 12h4M6 16h8" />
+          </svg>
+        </div>
+        <h1 class="brand-title">SubViệt AI</h1>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-header-sample" type="button" class="btn-accent btn-sm">▶ Mẫu</button>
+
+        <button id="btn-toggle-history" type="button" class="btn-icon" title="Lịch sử" aria-label="Lịch sử">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9" />
+            <polyline points="12 7 12 12 15 15" />
+          </svg>
+          <span id="badge-history-count" class="badge">0</span>
+        </button>
+
+        <button id="btn-toggle-settings" type="button" class="btn-icon" title="Bộ dịch & Cài đặt" aria-label="Bộ dịch & Cài đặt">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ACTIVE ENGINE STATUS STRIP -->
+    <div class="row" style="justify-content: space-between;">
+      <span id="lbl-active-engine" class="mode-pill">● Đang dùng: Dịch Miễn Phí (Không cần API Key)</span>
+      <button id="btn-open-engine-quick" type="button" class="btn-sm">Đổi bộ dịch</button>
+    </div>
+
+    <!-- INLINE SETTINGS DRAWER -->
+    <section id="panel-settings" class="drawer hidden">
+      <div class="card-header">
+        <h2 class="card-title">⚙️ Chọn bộ dịch & Cài đặt API</h2>
+        <button id="btn-close-settings" type="button" class="btn-sm">Đóng</button>
+      </div>
+
+      <div class="field">
+        <label for="select-provider">Bộ máy dịch thuật</label>
+        <select id="select-provider">
+          <option value="free">Miễn phí 100% — Không cần API Key (Chạy ngay, mọi thứ tiếng)</option>
+          <option value="groq">Groq AI — Miễn phí không cần thẻ (Dịch chuẩn ngữ cảnh & xưng hô)</option>
+          <option value="gemini">Google Gemini API (Cần khóa không bị giới hạn billing)</option>
+        </select>
+      </div>
+
+      <div id="provider-note-free" class="info-box">
+        <strong>Chế độ Miễn phí (Không cần Key):</strong> Dịch tự động mọi ngôn ngữ sang tiếng Việt ngay lập tức, không cần đăng ký hay thẻ thanh toán. Để đổi cách xưng hô theo ý muốn, bạn có thể dùng tính năng <em>Thay hàng loạt</em> ở mục Sửa & Xuất, hoặc chuyển sang <strong>Groq AI</strong> để AI tự chia vai vế.
+      </div>
+
+      <!-- GROQ SETTINGS -->
+      <div id="provider-box-groq" class="hidden">
+        <div class="info-box">
+          <strong>Lấy khóa Groq miễn phí (không cần thẻ):</strong> Truy cập <strong>console.groq.com/keys</strong> → Đăng nhập Google → Bấm <strong>Create API Key</strong> → Chép mã bắt đầu bằng <code>gsk_...</code> dán vào bên dưới.
+        </div>
+        <div class="field">
+          <label for="input-groq-key">Groq API Key (gsk_...)</label>
+          <div class="row">
+            <input id="input-groq-key" type="password" placeholder="Dán mã gsk_... tại đây" autocomplete="off" style="flex:1; min-width:180px;" />
+            <button id="btn-toggle-groq-vis" type="button" class="btn-sm">Hiện</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="select-groq-model">Mô hình Groq AI</label>
+          <select id="select-groq-model">
+            <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile (Khuyên dùng - Xưng hô rất chuẩn)</option>
+            <option value="llama-3.1-8b-instant">llama-3.1-8b-instant (Siêu tốc độ)</option>
+            <option value="qwen/qwen3-32b">qwen/qwen3-32b (Mạnh tiếng Trung/Nhật/Việt)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- GEMINI SETTINGS -->
+      <div id="provider-box-gemini" class="hidden">
+        <div class="field">
+          <label for="input-gemini-key">Gemini API Key (AIza... hoặc AQ...)</label>
+          <div class="row">
+            <input id="input-gemini-key" type="password" placeholder="Dán mã Gemini API Key tại đây" autocomplete="off" style="flex:1; min-width:180px;" />
+            <button id="btn-toggle-gemini-vis" type="button" class="btn-sm">Hiện</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="select-gemini-model">Mô hình Gemini</label>
+          <select id="select-gemini-model">
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="input-batch-size">Số dòng phụ đề xử lý mỗi lượt</label>
+        <select id="input-batch-size">
+          <option value="12">12 dòng / lượt (An toàn nhất cho điện thoại)</option>
+          <option value="20" selected>20 dòng / lượt (Cân bằng)</option>
+          <option value="35">35 dòng / lượt (Nhanh)</option>
+        </select>
+      </div>
+
+      <div class="row" style="margin-top: 10px;">
+        <button id="btn-save-settings" type="button" class="btn-primary">Lưu cài đặt</button>
+        <button id="btn-test-engine" type="button" class="btn-accent">Kiểm tra bộ dịch</button>
+        <button id="btn-clear-cache" type="button" class="btn-warn">Xóa bộ nhớ tạm</button>
+      </div>
+      <div id="api-test-status" class="muted" style="margin-top: 8px;"></div>
+    </section>
+
+    <!-- INLINE HISTORY DRAWER -->
+    <section id="panel-history" class="drawer hidden">
+      <div class="card-header">
+        <h2 class="card-title">🕒 Lịch sử dự án đã lưu</h2>
+        <div class="row">
+          <button id="btn-clear-history" type="button" class="btn-danger btn-sm">Xóa tất cả</button>
+          <button id="btn-close-history" type="button" class="btn-sm">Đóng</button>
+        </div>
+      </div>
+      <div id="history-list"></div>
+    </section>
+
+    <!-- MAIN MODE SWITCHER: VIDEO SUB vs TEXT TRANSLATOR -->
+    <div class="main-nav">
+      <button id="nav-video" type="button" class="main-nav-btn active">🎬 Việt sub Video YouTube</button>
+      <button id="nav-text" type="button" class="main-nav-btn">🔤 Dịch nhanh mọi từ ngữ</button>
+    </div>
+
+    <!-- ===================================================
+         SECTION A: QUICK TEXT / WORD TRANSLATOR
+    =================================================== -->
+    <section id="section-text" class="card hidden">
+      <div class="card-header">
+        <h2 class="card-title">🔤 Dịch tự động bất kỳ từ ngữ / đoạn văn nào</h2>
+        <span class="muted">Tự nhận diện mọi ngôn ngữ</span>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 10px;">
+        <div class="field">
+          <label for="qt-src-lang">Ngôn ngữ gốc</label>
+          <select id="qt-src-lang">
+            <option value="auto" selected>Tự động nhận diện (Mọi thứ tiếng)</option>
+            <option value="en">Tiếng Anh</option>
+            <option value="ja">Tiếng Nhật</option>
+            <option value="zh-CN">Tiếng Trung</option>
+            <option value="ko">Tiếng Hàn</option>
+            <option value="fr">Tiếng Pháp</option>
+            <option value="ru">Tiếng Nga</option>
+            <option value="vi">Tiếng Việt</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="qt-tgt-lang">Dịch sang</label>
+          <select id="qt-tgt-lang">
+            <option value="vi" selected>Tiếng Việt</option>
+            <option value="en">Tiếng Anh</option>
+            <option value="ja">Tiếng Nhật</option>
+            <option value="zh-CN">Tiếng Trung</option>
+            <option value="ko">Tiếng Hàn</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="qt-input">Nhập hoặc dán từ ngữ, câu nói, đoạn hội thoại bất kỳ:</label>
+        <textarea id="qt-input" rows="4" placeholder="Ví dụ: お前ならできるはずだ。 / You're a jerk, Thom. / Bất kỳ ngôn ngữ nào..."></textarea>
+      </div>
+
+      <div class="row" style="margin-bottom: 10px;">
+        <button id="btn-qt-translate" type="button" class="btn-primary">✨ Dịch ngay</button>
+        <button id="btn-qt-clear" type="button">Xóa</button>
+        <button id="btn-qt-copy" type="button" class="btn-accent">📋 Sao chép bản dịch</button>
+      </div>
+
+      <div class="field">
+        <label>Kết quả dịch:</label>
+        <div id="qt-output" class="result-box"><span class="muted">Bản dịch sẽ hiện ở đây...</span></div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         SECTION B: YOUTUBE SUBTITLE STUDIO
+    =================================================== -->
+    <div id="section-video" style="display:flex; flex-direction:column; gap:12px;">
+      <!-- YOUTUBE URL BAR -->
+      <section class="card">
+        <div class="row">
+          <input id="input-yt-url" type="text" placeholder="Dán link YouTube (watch?v=, youtu.be/, shorts/)..." style="flex: 1; min-width: 200px;" />
+          <button id="btn-load-video" type="button" class="btn-primary">▶ Tải video</button>
+        </div>
+      </section>
+
+      <!-- VIDEO PLAYER + OVERLAY -->
+      <section class="card">
+        <div class="player-wrap">
+          <div class="player-inner">
+            <div id="yt-player"></div>
+            <div id="player-placeholder" class="player-placeholder">
+              <div style="font-size: 16px; font-weight: 700;">Sẵn sàng Việt sub video YouTube</div>
+              <div class="muted" style="max-width: 440px;">
+                Dùng được ngay ở <strong>Chế độ Miễn phí</strong> không cần API Key. Bấm thử phim mẫu bên dưới để xem và dịch luôn!
+              </div>
+              <div class="row" style="justify-content: center; margin-top: 4px;">
+                <button id="btn-demo-en" type="button" class="btn-primary">▶ Thử phim mẫu (Tiếng Anh)</button>
+                <button id="btn-demo-jp" type="button" class="btn-accent">▶ Thử mẫu Anime (Tiếng Nhật)</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="sub-overlay" class="sub-overlay hidden">
+            <div id="sub-box" class="sub-box">
+              <div id="sub-vi-text" class="sub-vi"></div>
+              <div id="sub-orig-text" class="sub-orig"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <label class="switch-label">
+            <input id="chk-bilingual" type="checkbox" checked />
+            <span>Song ngữ (Việt + Gốc)</span>
+          </label>
+
+          <div class="pill-group" aria-label="Cỡ chữ phụ đề">
+            <button id="btn-font-dec" type="button">A-</button>
+            <span id="lbl-font-size" style="font-size:12px; padding: 0 5px; color: #cbd5e1;">18px</span>
+            <button id="btn-font-inc" type="button">A+</button>
+          </div>
+
+          <div class="row" style="gap:6px;">
+            <span class="muted">Nền:</span>
+            <input id="range-opacity" type="range" min="0" max="100" value="78" style="width: 90px;" />
+            <span id="lbl-opacity" class="muted">78%</span>
+          </div>
+
+          <div class="row" style="gap:6px;">
+            <span class="muted">Độ trễ:</span>
+            <div class="pill-group">
+              <button type="button" data-offset="-0.5">-0.5s</button>
+              <button type="button" data-offset="-0.1">-0.1s</button>
+              <button type="button" data-offset="0">0s</button>
+              <button type="button" data-offset="0.1">+0.1s</button>
+              <button type="button" data-offset="0.5">+0.5s</button>
+            </div>
+            <span id="lbl-offset" class="muted" style="min-width: 42px;">0.0s</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- MAIN WORKSPACE TABS -->
+      <section class="card">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="tab-import">1. Nạp phụ đề</button>
+          <button type="button" class="tab-btn" data-tab="tab-translate">2. Dịch sang Tiếng Việt</button>
+          <button type="button" class="tab-btn" data-tab="tab-editor">3. Sửa & Xuất (<span id="lbl-cue-count">0</span>)</button>
+        </div>
+
+        <!-- TAB 1: IMPORT -->
+        <div id="tab-import">
+          <div class="info-box">
+            <strong>Cách lấy phụ đề từ YouTube trên điện thoại:</strong> Mở video YouTube → Chạm vào phần <em>Mô tả (...thêm)</em> → Kéo xuống chọn <strong>Hiện bản chép lời (Show transcript)</strong> → Sao chép toàn bộ rồi dán vào ô dưới đây (hoặc tải file <code>.srt</code> / <code>.vtt</code>).
+          </div>
+
+          <div class="row" style="margin-bottom: 10px;">
+            <label for="file-sub-input" class="btn-primary btn-sm" style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; border-radius:8px; padding:7px 12px;">
+              📂 Chọn file (.srt, .vtt, .txt)
+            </label>
+            <input id="file-sub-input" type="file" accept=".srt,.vtt,.txt" class="hidden" />
+            <button id="btn-sample-en-tab" type="button" class="btn-sm">Nạp mẫu Tiếng Anh</button>
+            <button id="btn-sample-jp-tab" type="button" class="btn-sm">Nạp mẫu Anime Nhật</button>
+          </div>
+
+          <div class="field">
+            <label for="txt-raw-sub">Dán phụ đề SRT, VTT, Bản chép lời YouTube hoặc bất kỳ đoạn lời thoại nào:</label>
+            <textarea id="txt-raw-sub" rows="6" placeholder="Dán SRT, VTT, Transcript (0:05 Hello...) hoặc từng dòng thoại bình thường vào đây..."></textarea>
+          </div>
+
+          <div class="row">
+            <button id="btn-parse-sub" type="button" class="btn-primary">Phân tích & Nạp phụ đề</button>
+            <button id="btn-clear-raw" type="button">Xóa ô nhập</button>
+          </div>
+        </div>
+
+        <!-- TAB 2: TRANSLATION -->
+        <div id="tab-translate" class="hidden">
+          <div class="grid-2">
+            <div class="field">
+              <label for="sel-genre">Thể loại / Bối cảnh video (dùng khi bật Groq / Gemini AI)</label>
+              <select id="sel-genre">
+                <option value="Phim điện ảnh / Truyền hình">Phim điện ảnh / Truyền hình</option>
+                <option value="Anime / Hoạt hình Nhật Bản">Anime / Hoạt hình Nhật Bản</option>
+                <option value="Vlog đời thường / Du lịch / Ẩm thực">Vlog đời thường / Du lịch / Ẩm thực</option>
+                <option value="Phỏng vấn / Podcast / Trò chuyện">Phỏng vấn / Podcast / Trò chuyện</option>
+                <option value="Kiến thức / Công nghệ / Học thuật">Kiến thức / Công nghệ / Học thuật</option>
+                <option value="Tin tức / Lịch sử / Phim tài liệu">Tin tức / Lịch sử / Phim tài liệu</option>
+                <option value="Game / Livestream / Giải trí">Game / Livestream / Giải trí</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="sel-pronouns">Quy tắc xưng hô tiếng Việt (dùng khi bật Groq / Gemini AI)</label>
+              <select id="sel-pronouns">
+                <option value="Tự động phân tích theo mối quan hệ nhân vật trong từng câu thoại">Tự động theo ngữ cảnh & vai vế</option>
+                <option value="Thân mật đời thường (anh/em, cậu/tớ, mình/bạn)">Thân mật (anh/em, cậu/tớ, mình/bạn)</option>
+                <option value="Suồng sã bạn bè / giang hồ (tao/mày, ông/tôi)">Suồng sã (tao/mày, ông/tôi)</option>
+                <option value="Lịch sự, chuyên nghiệp (tôi/anh-chị, quý vị/chúng tôi)">Lịch sự (tôi/anh-chị, quý vị)</option>
+                <option value="Gia đình / Cấp bậc (con/bố-mẹ, em/anh, cháu/chú-bác)">Gia đình (con/bố-mẹ, cháu/chú-bác)</option>
+                <option value="Cổ trang / Kiếm hiệp / Giả tưởng (ta/ngươi, tại hạ/các hạ, thần/bệ hạ)">Cổ trang / Kiếm hiệp (ta/ngươi, tại hạ)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="sel-style">Phong cách dịch</label>
+              <select id="sel-style">
+                <option value="Tự nhiên như lời nói người Việt, thoát ý, dễ đọc khi xem video">Tự nhiên, mượt mà, chuẩn sub phim</option>
+                <option value="Sát nghĩa gốc, chính xác thuật ngữ, rõ ràng">Sát nghĩa gốc, chuẩn thuật ngữ</option>
+                <option value="Trẻ trung, hài hước, dùng từ ngữ hiện đại tự nhiên">Trẻ trung, hài hước</option>
+                <option value="Trang trọng, giàu cảm xúc điện ảnh">Trang trọng, giàu cảm xúc</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="sel-source-lang">Ngôn ngữ gốc</label>
+              <select id="sel-source-lang">
+                <option value="auto">Tự động nhận diện (Mọi thứ tiếng)</option>
+                <option value="en">Tiếng Anh</option>
+                <option value="ja">Tiếng Nhật</option>
+                <option value="zh-CN">Tiếng Trung</option>
+                <option value="ko">Tiếng Hàn</option>
+                <option value="fr">Tiếng Pháp</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="txt-context-note">Mô tả bối cảnh & quan hệ nhân vật (tùy chọn — giúp AI xưng hô chuẩn):</label>
+            <textarea id="txt-context-note" rows="2" placeholder="Ví dụ: Thom và Celia từng yêu nhau, xưng hô anh - em."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="txt-glossary">Bảng thuật ngữ cố định (mỗi dòng: Từ gốc = Cách dịch)</label>
+            <textarea id="txt-glossary" rows="2" placeholder="Sensei = Thầy&#10;Shinigami = Tử Thần"></textarea>
+          </div>
+
+          <div class="row">
+            <button id="btn-translate-all" type="button" class="btn-primary">✨ Dịch toàn bộ sang Tiếng Việt</button>
+            <button id="btn-translate-missing" type="button" class="btn-accent">Chỉ dịch dòng chưa dịch</button>
+            <button id="btn-stop-translate" type="button" class="btn-danger hidden">⏹ Dừng dịch</button>
+          </div>
+
+          <div id="translate-progress" class="progress-wrap hidden">
+            <div class="row" style="justify-content: space-between;">
+              <strong id="lbl-progress-title" style="font-size: 13px;">Đang dịch...</strong>
+              <span id="lbl-progress-pct" class="muted">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progress-fill" class="progress-fill"></div>
+            </div>
+            <div id="lbl-progress-detail" class="muted">Đang xử lý...</div>
+          </div>
+        </div>
+
+        <!-- TAB 3: EDITOR & EXPORT -->
+        <div id="tab-editor" class="hidden">
+          <div class="row" style="margin-bottom: 10px;">
+            <button id="btn-export-srt-vi" type="button" class="btn-primary btn-sm">⬇ Xuất .SRT (Việt)</button>
+            <button id="btn-export-srt-bi" type="button" class="btn-sm">⬇ Xuất .SRT (Song ngữ)</button>
+            <button id="btn-export-vtt-vi" type="button" class="btn-sm">⬇ Xuất .VTT (Việt)</button>
+            <button id="btn-copy-vi" type="button" class="btn-sm">📋 Chép sub Việt</button>
+          </div>
+
+          <div style="background:#0e1320; border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:10px;">
+            <div class="row">
+              <input id="input-find" type="text" placeholder="Tìm từ (ví dụ: bạn)" style="flex:1; min-width:120px;" />
+              <input id="input-replace" type="text" placeholder="Thay bằng (ví dụ: em)" style="flex:1; min-width:120px;" />
+              <button id="btn-replace-all" type="button" class="btn-sm btn-accent">Thay hàng loạt</button>
+              <button id="btn-undo-replace" type="button" class="btn-sm hidden">↩ Hoàn tác</button>
+            </div>
+          </div>
+
+          <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
+            <span id="lbl-editor-stats" class="muted">Chưa có dòng phụ đề nào.</span>
+            <label class="switch-label" style="font-size:12px;">
+              <input id="chk-auto-follow" type="checkbox" checked />
+              <span>Tự theo dõi câu đang phát</span>
+            </label>
+          </div>
+
+          <div id="sub-list" class="sub-list"></div>
+
+          <div id="pagination-bar" class="pagination hidden">
+            <button id="btn-prev-page" type="button" class="btn-sm">← Trang trước</button>
+            <span id="lbl-page-info" class="muted">Trang 1 / 1</span>
+            <button id="btn-next-page" type="button" class="btn-sm">Trang sau →</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast-stack" class="toast-stack"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEYS = {
+        PROVIDER: 'subviet_provider_v3',
+        GROQ_KEY: 'subviet_groq_key_v3',
+        GROQ_MODEL: 'subviet_groq_model_v3',
+        GEMINI_KEY: 'subviet_api_key_v2',
+        GEMINI_MODEL: 'subviet_model_v2',
+        BATCH_SIZE: 'subviet_batch_size_v3',
+        HISTORY: 'subviet_history_v2'
+      };
+
+      const PAGE_SIZE = 30;
+
+      const state = {
+        videoId: '',
+        projectTitle: '',
+        cues: [],
+        bilingual: true,
+        fontSize: 18,
+        bgOpacity: 78,
+        offset: 0,
+        activeCueIndex: -1,
+        currentPage: 1,
+        editingId: null,
+        isTranslating: false,
+        abortController: null,
+        undoSnapshot: null,
+        ytPlayer: null,
+        ytApiLoading: false,
+        ytApiReady: false,
+        pendingVideoId: '',
+        syncTimer: null
+      };
+
+      const SAMPLE_EN = {
+        title: 'Tears of Steel (Mẫu Tiếng Anh)',
+        videoId: 'R6MlUcmOul8',
+        context: 'Phim ngắn khoa học viễn tưởng Tears of Steel. Thom và Celia từng yêu nhau, xưng hô anh - em.',
+        raw: `1
+00:00:08,000 --> 00:00:11,500
+You're a jerk, Thom.
+
+2
+00:00:12,200 --> 00:00:15,000
+Look Celia, we have to follow our passions.
+
+3
+00:00:15,500 --> 00:00:18,400
+...passion for giant robots?
+
+4
+00:00:19,000 --> 00:00:22,500
+I'm going to space, Celia. I can't stay here forever.
+
+5
+00:00:23,200 --> 00:00:26,800
+Fine. Then don't expect me to wait for you.
+
+6
+00:00:27,500 --> 00:00:31,200
+Forty years later, everything we built was gone.
+
+7
+00:00:32,000 --> 00:00:36,000
+If we can rewrite that single moment, we can save the city.`
+      };
+
+      const SAMPLE_JP = {
+        title: 'Mẫu Anime Tiếng Nhật (Transcript)',
+        videoId: 'R6MlUcmOul8',
+        context: 'Hội thoại anime giữa nam chính (gọi sư phụ là Thầy) và đồng đội thân thiết (xưng hô cậu - tớ).',
+        raw: `0:02
+おい、待ってくれ！まだ終わってないぞ！
+0:06
+落ち着け。今のままじゃ勝てない。
+0:10
+先生、俺に力を貸してください！
+0:14
+お前ならできるはずだ。自分の限界を超えるんだ。
+0:19
+わかった…絶対にみんなを守ってみせる！`
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function showToast(msg, type) {
+        const stack = $('toast-stack');
+        const el = document.createElement('div');
+        el.className = 'toast-msg ' + (type || '');
+        el.textContent = msg;
+        stack.appendChild(el);
+        setTimeout(() => {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 3600);
+      }
+
+      function safeGet(key, fallback) {
+        try {
+          const v = localStorage.getItem(key);
+          return v !== null ? v : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeSet(key, value) {
+        try {
+          localStorage.setItem(key, value);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      /* =====================================================
+         TIME & SUBTITLE PARSER
+      ===================================================== */
+      function parseTimecode(str) {
+        const clean = str.trim().replace(',', '.');
+        const parts = clean.split(':').map(Number);
+        if (parts.some(isNaN)) return 0;
+        if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+        if (parts.length === 2) return parts[0] * 60 + parts[1];
+        return parts[0] || 0;
+      }
+
+      function formatTimeDisplay(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        const pad = (n) => String(n).padStart(2, '0');
+        return h > 0 ? `${h}:${pad(m)}:${pad(r)}` : `${pad(m)}:${pad(r)}`;
+      }
+
+      function formatTimeSRT(sec, vtt) {
+        const totalMs = Math.max(0, Math.round(sec * 1000));
+        const h = Math.floor(totalMs / 3600000);
+        const m = Math.floor((totalMs % 3600000) / 60000);
+        const s = Math.floor((totalMs % 60000) / 1000);
+        const ms = totalMs % 1000;
+        const pad = (n, len) => String(n).padStart(len || 2, '0');
+        return `${pad(h)}:${pad(m)}:${pad(s)}${vtt ? '.' : ','}${pad(ms, 3)}`;
+      }
+
+      function parseSubtitles(rawText) {
+        const text = (rawText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
+        if (!text) return [];
+        const cues = [];
+
+        if (text.indexOf('-->') !== -1) {
+          const cleaned = text.replace(/^WEBVTT[^\n]*\n+/i, '');
+          const blocks = cleaned.split(/\n{2,}/);
+          let idCounter = 1;
+          for (let i = 0; i < blocks.length; i++) {
+            const lines = blocks[i].split('\n').map(l => l.trim()).filter(Boolean);
+            if (!lines.length) continue;
+            let timeLineIdx = -1;
+            for (let j = 0; j < lines.length; j++) {
+              if (lines[j].indexOf('-->') !== -1) { timeLineIdx = j; break; }
+            }
+            if (timeLineIdx === -1) continue;
+            const timeParts = lines[timeLineIdx].split('-->');
+            const start = parseTimecode(timeParts[0]);
+            const endRaw = (timeParts[1] || '').trim().split(/\s+/)[0];
+            const end = Math.max(start + 0.5, parseTimecode(endRaw));
+            const body = lines.slice(timeLineIdx + 1).join('\n').replace(/<[^>]+>/g, '').trim();
+            if (!body) continue;
+            cues.push({ id: idCounter++, start, end, orig: body, vi: '' });
+          }
+          return cues;
+        }
+
+        const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+        const timeOnlyRe = /^(\d{1,2}:)?\d{1,2}:\d{2}$/;
+        const timeInlineRe = /^((\d{1,2}:)?\d{1,2}:\d{2})\s+(.+)$/;
+        let hasTimestamps = lines.some(l => timeOnlyRe.test(l) || timeInlineRe.test(l));
+
+        if (!hasTimestamps) {
+          // Plain lines of dialogue
+          for (let i = 0; i < lines.length; i++) {
+            cues.push({ id: i + 1, start: i * 4, end: (i + 1) * 4 - 0.2, orig: lines[i], vi: '' });
+          }
+          return cues;
+        }
+
+        let currentStart = null;
+        let currentBuf = [];
+        function flush() {
+          if (currentStart !== null && currentBuf.length > 0) {
+            cues.push({ id: cues.length + 1, start: currentStart, end: currentStart + 3.5, orig: currentBuf.join(' ').trim(), vi: '' });
+          }
+          currentBuf = [];
+        }
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          if (timeOnlyRe.test(line)) {
+            flush();
+            currentStart = parseTimecode(line);
+          } else {
+            const m = line.match(timeInlineRe);
+            if (m) {
+              flush();
+              currentStart = parseTimecode(m[1]);
+              currentBuf.push(m[3]);
+            } else {
+              if (currentStart === null) currentStart = cues.length * 3.5;
+              currentBuf.push(line);
+            }
+          }
+        }
+        flush();
+
+        for (let i = 0; i < cues.length - 1; i++) {
+          if (cues[i + 1].start > cues[i].start) {
+            cues[i].end = Math.min(cues[i + 1].start, cues[i].start + 8);
+          }
+        }
+        return cues;
+      }
+
+      function extractYouTubeId(input) {
+        const s = (input || '').trim();
+        if (!s) return '';
+        if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+        const patterns = [
+          /[?&]v=([a-zA-Z0-9_-]{11})/,
+          /youtu\.be\/([a-zA-Z0-9_-]{11})/,
+          /\/shorts\/([a-zA-Z0-9_-]{11})/,
+          /\/embed\/([a-zA-Z0-9_-]{11})/,
+          /\/live\/([a-zA-Z0-9_-]{11})/
+        ];
+        for (let i = 0; i < patterns.length; i++) {
+          const m = s.match(patterns[i]);
+          if (m) return m[1];
+        }
+        return '';
+      }
+
+      /* =====================================================
+         YOUTUBE PLAYER & BINARY SEARCH SYNC
+      ===================================================== */
+      function ensureYouTubeAPI(videoId) {
+        state.pendingVideoId = videoId;
+        if (state.ytApiReady) { createOrLoadPlayer(videoId); return; }
+        if (!state.ytApiLoading) {
+          state.ytApiLoading = true;
+          window.onYouTubeIframeAPIReady = function () {
+            state.ytApiReady = true;
+            if (state.pendingVideoId) createOrLoadPlayer(state.pendingVideoId);
+          };
+          const tag = document.createElement('script');
+          tag.src = 'https://www.youtube.com/iframe_api';
+          tag.async = true;
+          tag.onerror = () => {
+            state.ytApiLoading = false;
+            showToast('Không tải được trình phát YouTube.', 'err');
+          };
+          document.head.appendChild(tag);
+        }
+      }
+
+      function createOrLoadPlayer(videoId) {
+        $('player-placeholder').classList.add('hidden');
+        if (state.ytPlayer && typeof state.ytPlayer.loadVideoById === 'function') {
+          state.ytPlayer.loadVideoById(videoId);
+          return;
+        }
+        state.ytPlayer = new YT.Player('yt-player', {
+          videoId: videoId,
+          playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
+          events: {
+            onStateChange: (e) => {
+              if (e.data === 1) {
+                stopSyncLoop();
+                state.syncTimer = setInterval(updateSubtitleOverlayNow, 150);
+              } else {
+                stopSyncLoop();
+                updateSubtitleOverlayNow();
+              }
+            }
+          }
+        });
+      }
+
+      function stopSyncLoop() {
+        if (state.syncTimer) { clearInterval(state.syncTimer); state.syncTimer = null; }
+      }
+
+      function findCueBinary(cues, timeSec) {
+        let lo = 0, hi = cues.length - 1;
+        while (lo <= hi) {
+          const mid = (lo + hi) >> 1;
+          const c = cues[mid];
+          if (timeSec < c.start) hi = mid - 1;
+          else if (timeSec > c.end) lo = mid + 1;
+          else return mid;
+        }
+        return -1;
+      }
+
+      function updateSubtitleOverlayNow() {
+        if (!state.ytPlayer || typeof state.ytPlayer.getCurrentTime !== 'function') return;
+        const t = state.ytPlayer.getCurrentTime() + state.offset;
+        const idx = findCueBinary(state.cues, t);
+        if (idx === state.activeCueIndex) return;
+        state.activeCueIndex = idx;
+        renderOverlayCue(idx);
+        highlightActiveCueInList(idx);
+      }
+
+      function renderOverlayCue(idx) {
+        const overlay = $('sub-overlay');
+        if (idx < 0 || !state.cues[idx]) { overlay.classList.add('hidden'); return; }
+        const cue = state.cues[idx];
+        const viEl = $('sub-vi-text');
+        const origEl = $('sub-orig-text');
+        if (cue.vi) {
+          viEl.textContent = cue.vi;
+          viEl.classList.remove('hidden');
+          if (state.bilingual) { origEl.textContent = cue.orig; origEl.classList.remove('hidden'); }
+          else origEl.classList.add('hidden');
+        } else {
+          viEl.textContent = cue.orig;
+          viEl.classList.remove('hidden');
+          origEl.classList.add('hidden');
+        }
+        overlay.classList.remove('hidden');
+      }
+
+      function highlightActiveCueInList(idx) {
+        const prev = document.querySelector('.sub-item.active-cue');
+        if (prev) prev.classList.remove('active-cue');
+        if (idx < 0) return;
+        if ($('chk-auto-follow').checked && !$('tab-editor').classList.contains('hidden')) {
+          const targetPage = Math.floor(idx / PAGE_SIZE) + 1;
+          if (targetPage !== state.currentPage) { state.currentPage = targetPage; renderSubtitleList(); return; }
+        }
+        const el = document.querySelector(`.sub-item[data-idx="${idx}"]`);
+        if (el) el.classList.add('active-cue');
+      }
+
+      function applyOverlayStyles() {
+        $('sub-vi-text').style.fontSize = state.fontSize + 'px';
+        $('sub-orig-text').style.fontSize = Math.max(11, state.fontSize - 5) + 'px';
+        $('sub-box').style.background = `rgba(0, 0, 0, ${(state.bgOpacity / 100).toFixed(2)})`;
+        $('lbl-font-size').textContent = state.fontSize + 'px';
+        $('lbl-opacity').textContent = state.bgOpacity + '%';
+        $('lbl-offset').textContent = (state.offset > 0 ? '+' : '') + state.offset.toFixed(1) + 's';
+        if (state.activeCueIndex >= 0) renderOverlayCue(state.activeCueIndex);
+      }
+
+      function seekToSeconds(sec) {
+        if (state.ytPlayer && typeof state.ytPlayer.seekTo === 'function') {
+          state.ytPlayer.seekTo(Math.max(0, sec - state.offset), true);
+          if (typeof state.ytPlayer.playVideo === 'function') state.ytPlayer.playVideo();
+        } else {
+          showToast('Hãy tải video YouTube trước để tua tới mốc này.', 'warn');
+        }
+      }
+
+      /* =====================================================
+         MULTI-ENGINE TRANSLATION CORE (FREE + GROQ + GEMINI)
+      ===================================================== */
+      function getSettings() {
+        return {
+          provider: $('select-provider').value || 'free',
+          groqKey: ($('input-groq-key').value || safeGet(STORAGE_KEYS.GROQ_KEY, '')).trim(),
+          groqModel: $('select-groq-model').value || 'llama-3.3-70b-versatile',
+          geminiKey: ($('input-gemini-key').value || safeGet(STORAGE_KEYS.GEMINI_KEY, '')).trim(),
+          geminiModel: $('select-gemini-model').value || 'gemini-2.5-flash',
+          batchSize: parseInt($('input-batch-size').value, 10) || 20
+        };
+      }
+
+      function updateEngineBadge() {
+        const s = getSettings();
+        const el = $('lbl-active-engine');
+        if (s.provider === 'free') {
+          el.textContent = '● Đang dùng: Dịch Miễn Phí (Không cần API Key)';
+          el.className = 'mode-pill';
+        } else if (s.provider === 'groq') {
+          el.textContent = '● Đang dùng: Groq AI (' + s.groqModel.split('/').pop() + ')';
+          el.className = 'mode-pill ai';
+        } else {
+          el.textContent = '● Đang dùng: Gemini AI (' + s.geminiModel + ')';
+          el.className = 'mode-pill ai';
+        }
+      }
+
+      function applyGlossaryPost(text) {
+        const raw = ($('txt-glossary').value || '').trim();
+        if (!raw) return text;
+        let out = text;
+        const lines = raw.split('\n');
+        for (let i = 0; i < lines.length; i++) {
+          const parts = lines[i].split('=');
+          if (parts.length >= 2) {
+            const src = parts[0].trim();
+            const dst = parts.slice(1).join('=').trim();
+            if (src && dst) out = out.split(src).join(dst);
+          }
+        }
+        return out;
+      }
+
+      // ENGINE 1: FREE TRANSLATE (Google GTX + MyMemory fallback, 0 API Key)
+      async function translateFreeSingle(text, sl, tl, signal) {
+        const clean = (text || '').trim();
+        if (!clean) return '';
+        const src = sl || 'auto';
+        const tgt = tl || 'vi';
+
+        try {
+          const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(src)}&tl=${encodeURIComponent(tgt)}&dt=t&q=${encodeURIComponent(clean)}`;
+          const res = await fetch(url, { signal });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && Array.isArray(data[0])) {
+              return data[0].map(seg => (seg && seg[0]) ? seg[0] : '').join('').trim();
+            }
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') throw err;
+        }
+
+        // Fallback: MyMemory free endpoint
+        const mmSrc = src === 'auto' ? 'en' : src.split('-')[0];
+        const mmTgt = tgt.split('-')[0];
+        const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean.slice(0, 480))}&langpair=${encodeURIComponent(mmSrc + '|' + mmTgt)}`;
+        const mmRes = await fetch(mmUrl, { signal });
+        if (!mmRes.ok) throw new Error('Dịch miễn phí tạm thời bận (HTTP ' + mmRes.status + ').');
+        const mmData = await mmRes.json();
+        if (mmData && mmData.responseData && mmData.responseData.translatedText) {
+          return mmData.responseData.translatedText.trim();
+        }
+        throw new Error('Không nhận được kết quả từ máy chủ dịch miễn phí.');
+      }
+
+      async function translateFreeBatch(batchCues, sl, signal) {
+        // Pack cues with a numeric marker unlikely to be altered
+        const SEP = '\n[[[8899]]]\n';
+        const joined = batchCues.map(c => c.orig.replace(/\n+/g, ' ')).join(SEP);
+        if (joined.length <= 1300 && batchCues.length > 1) {
+          try {
+            const translated = await translateFreeSingle(joined, sl, 'vi', signal);
+            const pieces = translated.split(/\s*\[\[\[8899\]\]\]\s*/);
+            if (pieces.length === batchCues.length) {
+              return batchCues.map((c, idx) => ({ id: c.id, vi: applyGlossaryPost(pieces[idx].trim()) }));
+            }
+          } catch (err) {
+            if (err && err.name === 'AbortError') throw err;
+          }
+        }
+        // Safe per-line fallback so timestamps NEVER desync
+        const results = [];
+        for (let i = 0; i < batchCues.length; i++) {
+          const t = await translateFreeSingle(batchCues[i].orig, sl, 'vi', signal);
+          results.push({ id: batchCues[i].id, vi: applyGlossaryPost(t) });
+        }
+        return results;
+      }
+
+      // ENGINE 2: GROQ AI (OpenAI-compatible, free tier without credit card)
+      async function callGroqAPI(promptText, expectJson, signal) {
+        const { groqKey, groqModel } = getSettings();
+        if (!groqKey) throw new Error('Chưa nhập Groq API Key (gsk_...). Hãy mở Cài đặt (⚙️) để dán khóa hoặc chuyển sang Chế độ Miễn phí.');
+        const body = {
+          model: groqModel,
+          temperature: 0.25,
+          messages: [
+            { role: 'system', content: 'Bạn là chuyên gia dịch thuật tiếng Việt chuẩn ngữ cảnh và vai vế xưng hô.' },
+            { role: 'user', content: promptText }
+          ]
+        };
+        if (expectJson) body.response_format = { type: 'json_object' };
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + groqKey
+          },
+          body: JSON.stringify(body),
+          signal
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const msg = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + res.status);
+          throw new Error(msg);
+        }
+        const text = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+        if (!text) throw new Error('Groq AI không trả về nội dung.');
+        return text;
+      }
+
+      // ENGINE 3: GEMINI AI
+      async function callGeminiAPI(promptText, expectJson, signal) {
+        const { geminiKey, geminiModel } = getSettings();
+        if (!geminiKey) throw new Error('Chưa nhập Gemini API Key. Hãy mở Cài đặt (⚙️) hoặc chuyển sang Chế độ Miễn phí.');
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+        const body = {
+          contents: [{ parts: [{ text: promptText }] }],
+          generationConfig: { temperature: 0.25 }
+        };
+        if (expectJson) body.generationConfig.responseMimeType = 'application/json';
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          signal
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const msg = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + res.status);
+          throw new Error(msg);
+        }
+        const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+        if (!text) throw new Error('Gemini không trả về nội dung.');
+        return text;
+      }
+
+      function buildAIPrompt(batchCues, prevContextCues) {
+        const genre = $('sel-genre').value;
+        const pronouns = $('sel-pronouns').value;
+        const style = $('sel-style').value;
+        const note = $('txt-context-note').value.trim();
+        const glossary = $('txt-glossary').value.trim();
+        const payload = batchCues.map(c => ({ id: c.id, text: c.orig }));
+        const prevText = prevContextCues.length
+          ? prevContextCues.map(c => `[#${c.id}] ${c.orig} => ${c.vi || ''}`).join('\n')
+          : '(Đoạn mở đầu)';
+
+        return `Dịch danh sách phụ đề sau sang tiếng Việt tự nhiên, chuẩn ngữ cảnh và đúng vai vế xưng hô.
+- Thể loại: ${genre}
+- Xưng hô: ${pronouns}
+- Phong cách: ${style}
+${note ? `- Bối cảnh & nhân vật: ${note}\n` : ''}${glossary ? `- Thuật ngữ cố định:\n${glossary}\n` : ''}
+Mạch thoại trước đó (chỉ tham khảo ngữ cảnh, không dịch lại):
+${prevText}
+
+Trả về DUY NHẤT một đối tượng JSON đúng dạng:
+{"items": [{"id": 1, "vi": "Câu tiếng Việt"}]}
+Giữ nguyên đầy đủ số phần tử và đúng từng id.
+
+Dữ liệu cần dịch:
+${JSON.stringify(payload)}`;
+      }
+
+      function parseAIItemsSafe(rawText) {
+        let s = (rawText || '').trim().replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
+        try {
+          const obj = JSON.parse(s);
+          if (Array.isArray(obj)) return obj;
+          if (obj && Array.isArray(obj.items)) return obj.items;
+        } catch (e) {}
+        const aStart = s.indexOf('[');
+        const aEnd = s.lastIndexOf(']');
+        if (aStart !== -1 && aEnd > aStart) {
+          return JSON.parse(s.slice(aStart, aEnd + 1));
+        }
+        throw new Error('AI trả về sai cấu trúc JSON.');
+      }
+
+      async function translateBatchUnified(batchCues, prevContext, signal) {
+        const { provider } = getSettings();
+        const sl = $('sel-source-lang').value || 'auto';
+        if (provider === 'free') {
+          return await translateFreeBatch(batchCues, sl, signal);
+        }
+        const prompt = buildAIPrompt(batchCues, prevContext);
+        const raw = provider === 'groq'
+          ? await callGroqAPI(prompt, true, signal)
+          : await callGeminiAPI(prompt, true, signal);
+        return parseAIItemsSafe(raw);
+      }
+
+      async function translateCues(onlyMissing) {
+        if (!state.cues.length) {
+          showToast('Chưa có phụ đề nào. Hãy nạp phụ đề ở mục 1 hoặc bấm nút Mẫu.', 'warn');
+          return;
+        }
+        const targetIndices = [];
+        for (let i = 0; i < state.cues.length; i++) {
+          if (!onlyMissing || !state.cues[i].vi.trim()) targetIndices.push(i);
+        }
+        if (!targetIndices.length) {
+          showToast('Tất cả các dòng đều đã được dịch sang tiếng Việt!', 'ok');
+          return;
+        }
+
+        const { provider, batchSize } = getSettings();
+        const effectiveBatch = provider === 'free' ? Math.min(batchSize, 12) : batchSize;
+
+        state.isTranslating = true;
+        state.abortController = new AbortController();
+        setTranslateUI(true);
+
+        const total = targetIndices.length;
+        let done = 0;
+
+        try {
+          for (let pos = 0; pos < total; pos += effectiveBatch) {
+            if (!state.isTranslating) break;
+            const sliceIndices = targetIndices.slice(pos, pos + effectiveBatch);
+            const batchCues = sliceIndices.map(idx => state.cues[idx]);
+            const firstIdx = sliceIndices[0];
+            const prevContext = state.cues.slice(Math.max(0, firstIdx - 3), firstIdx);
+
+            updateProgress(done, total, `Đang dịch dòng ${done + 1}–${Math.min(done + batchCues.length, total)} / ${total}...`);
+            const items = await translateBatchUnified(batchCues, prevContext, state.abortController.signal);
+
+            const mapById = new Map();
+            for (let k = 0; k < items.length; k++) {
+              if (items[k] && items[k].id !== undefined) {
+                mapById.set(Number(items[k].id), String(items[k].vi || '').trim());
+              }
+            }
+            for (let j = 0; j < sliceIndices.length; j++) {
+              const idx = sliceIndices[j];
+              const cue = state.cues[idx];
+              if (mapById.has(cue.id)) cue.vi = mapById.get(cue.id);
+              else if (items[j] && items[j].vi) cue.vi = String(items[j].vi).trim();
+            }
+
+            done += sliceIndices.length;
+            updateProgress(done, total, `Đã dịch ${done} / ${total} dòng`);
+            renderSubtitleList();
+            if (state.activeCueIndex >= 0) renderOverlayCue(state.activeCueIndex);
+            saveProjectToHistory();
+          }
+
+          if (state.isTranslating) {
+            showToast(`Dịch xong ${done} dòng phụ đề tiếng Việt!`, 'ok');
+            switchTab('tab-editor');
+          } else {
+            showToast(`Đã dừng. Đã lưu ${done} dòng vừa dịch.`, 'warn');
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            showToast(`Đã dừng. Đã giữ lại ${done} dòng vừa dịch.`, 'warn');
+          } else {
+            showToast('Lỗi dịch: ' + (err.message || err), 'err');
+          }
+        } finally {
+          state.isTranslating = false;
+          state.abortController = null;
+          setTranslateUI(false);
+        }
+      }
+
+      async function retranslateSingleLine(idx) {
+        const cue = state.cues[idx];
+        if (!cue) return;
+        showToast(`Đang dịch lại dòng #${cue.id}...`);
+        try {
+          const prevContext = state.cues.slice(Math.max(0, idx - 3), idx);
+          const items = await translateBatchUnified([cue], prevContext);
+          if (items[0] && items[0].vi) {
+            cue.vi = String(items[0].vi).trim();
+            renderSubtitleList();
+            if (state.activeCueIndex === idx) renderOverlayCue(idx);
+            saveProjectToHistory();
+            showToast(`Đã dịch lại dòng #${cue.id}!`, 'ok');
+          }
+        } catch (err) {
+          showToast('Lỗi dịch lại: ' + (err.message || err), 'err');
+        }
+      }
+
+      function setTranslateUI(running) {
+        $('btn-translate-all').disabled = running;
+        $('btn-translate-missing').disabled = running;
+        $('btn-stop-translate').classList.toggle('hidden', !running);
+        $('translate-progress').classList.toggle('hidden', !running);
+      }
+
+      function updateProgress(done, total, detail) {
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        $('lbl-progress-pct').textContent = pct + '%';
+        $('progress-fill').style.width = pct + '%';
+        $('lbl-progress-detail').textContent = detail;
+      }
+
+      /* =====================================================
+         QUICK TEXT TRANSLATOR
+      ===================================================== */
+      async function runQuickTextTranslate() {
+        const text = ($('qt-input').value || '').trim();
+        if (!text) {
+          showToast('Hãy nhập từ ngữ hoặc đoạn văn cần dịch.', 'warn');
+          return;
+        }
+        const sl = $('qt-src-lang').value || 'auto';
+        const tl = $('qt-tgt-lang').value || 'vi';
+        const { provider } = getSettings();
+        const outEl = $('qt-output');
+        outEl.textContent = '⏳ Đang dịch...';
+        $('btn-qt-translate').disabled = true;
+
+        try {
+          let translated = '';
+          if (provider === 'free') {
+            // Split long text into paragraphs to stay within URL length limit
+            const paras = text.split('\n');
+            const outParas = [];
+            let buf = [];
+            let bufLen = 0;
+            async function flushBuf() {
+              if (!buf.length) return;
+              const chunk = buf.join('\n');
+              const res = await translateFreeSingle(chunk, sl, tl);
+              outParas.push(res);
+              buf = [];
+              bufLen = 0;
+            }
+            for (let i = 0; i < paras.length; i++) {
+              if (bufLen + paras[i].length > 900) await flushBuf();
+              buf.push(paras[i]);
+              bufLen += paras[i].length + 1;
+            }
+            await flushBuf();
+            translated = outParas.join('\n');
+          } else {
+            const langNames = { vi: 'Tiếng Việt', en: 'Tiếng Anh', ja: 'Tiếng Nhật', 'zh-CN': 'Tiếng Trung', ko: 'Tiếng Hàn' };
+            const prompt = `Dịch tự nhiên, sát nghĩa và đúng ngữ cảnh đoạn văn bản sau sang ${langNames[tl] || tl}. Chỉ trả về bản dịch, không giải thích thêm:\n\n${text}`;
+            translated = provider === 'groq'
+              ? await callGroqAPI(prompt, false)
+              : await callGeminiAPI(prompt, false);
+          }
+          outEl.textContent = translated.trim();
+          showToast('Đã dịch xong!', 'ok');
+        } catch (err) {
+          outEl.textContent = '❌ Lỗi: ' + (err.message || err);
+          showToast('Dịch thất bại: ' + (err.message || err), 'err');
+        } finally {
+          $('btn-qt-translate').disabled = false;
+        }
+      }
+
+      /* =====================================================
+         SUBTITLE LIST & EXPORT & HISTORY
+      ===================================================== */
+      function renderSubtitleList() {
+        const listEl = $('sub-list');
+        const total = state.cues.length;
+        $('lbl-cue-count').textContent = total;
+        const translatedCount = state.cues.filter(c => c.vi && c.vi.trim()).length;
+        $('lbl-editor-stats').textContent = total
+          ? `Tổng ${total} dòng • Đã dịch: ${translatedCount}/${total}`
+          : 'Chưa có dòng phụ đề nào.';
+
+        if (!total) {
+          listEl.innerHTML = '<div class="muted" style="padding:12px 0;">Hãy nạp phụ đề ở mục 1 hoặc bấm nút <strong>Mẫu</strong> ở trên.</div>';
+          $('pagination-bar').classList.add('hidden');
+          return;
+        }
+
+        const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+        if (state.currentPage > totalPages) state.currentPage = totalPages;
+        if (state.currentPage < 1) state.currentPage = 1;
+        const startIdx = (state.currentPage - 1) * PAGE_SIZE;
+        const endIdx = Math.min(total, startIdx + PAGE_SIZE);
+        const frag = document.createDocumentFragment();
+
+        for (let i = startIdx; i < endIdx; i++) {
+          const cue = state.cues[i];
+          const item = document.createElement('div');
+          item.className = 'sub-item' + (i === state.activeCueIndex ? ' active-cue' : '');
+          item.setAttribute('data-idx', String(i));
+
+          const head = document.createElement('div');
+          head.className = 'sub-item-head';
+
+          const timeBtn = document.createElement('span');
+          timeBtn.className = 'sub-time';
+          timeBtn.textContent = `#${cue.id}  ${formatTimeDisplay(cue.start)} → ${formatTimeDisplay(cue.end)}`;
+          timeBtn.onclick = () => seekToSeconds(cue.start);
+
+          const actions = document.createElement('div');
+          actions.className = 'row';
+          actions.style.gap = '4px';
+
+          const btnEdit = document.createElement('button');
+          btnEdit.type = 'button';
+          btnEdit.className = 'btn-sm';
+          btnEdit.textContent = state.editingId === cue.id ? 'Đóng' : 'Sửa';
+          btnEdit.onclick = () => {
+            state.editingId = state.editingId === cue.id ? null : cue.id;
+            renderSubtitleList();
+          };
+
+          const btnAi = document.createElement('button');
+          btnAi.type = 'button';
+          btnAi.className = 'btn-sm';
+          btnAi.textContent = '✨ Dịch lại';
+          btnAi.onclick = () => retranslateSingleLine(i);
+
+          actions.appendChild(btnEdit);
+          actions.appendChild(btnAi);
+          head.appendChild(timeBtn);
+          head.appendChild(actions);
+
+          const origDiv = document.createElement('div');
+          origDiv.className = 'sub-orig-line';
+          origDiv.textContent = cue.orig;
+
+          item.appendChild(head);
+          item.appendChild(origDiv);
+
+          if (state.editingId === cue.id) {
+            const ta = document.createElement('textarea');
+            ta.rows = 2;
+            ta.value = cue.vi || '';
+            ta.style.marginTop = '6px';
+
+            const saveRow = document.createElement('div');
+            saveRow.className = 'row';
+            saveRow.style.marginTop = '6px';
+
+            const btnSave = document.createElement('button');
+            btnSave.type = 'button';
+            btnSave.className = 'btn-primary btn-sm';
+            btnSave.textContent = 'Lưu câu này';
+            btnSave.onclick = () => {
+              cue.vi = ta.value.trim();
+              state.editingId = null;
+              renderSubtitleList();
+              if (state.activeCueIndex === i) renderOverlayCue(i);
+              saveProjectToHistory();
+            };
+
+            saveRow.appendChild(btnSave);
+            item.appendChild(ta);
+            item.appendChild(saveRow);
+          } else {
+            const viDiv = document.createElement('div');
+            if (cue.vi && cue.vi.trim()) {
+              viDiv.className = 'sub-vi-line';
+              viDiv.textContent = cue.vi;
+            } else {
+              viDiv.className = 'sub-vi-empty';
+              viDiv.textContent = '(Chưa dịch tiếng Việt)';
+            }
+            item.appendChild(viDiv);
+          }
+          frag.appendChild(item);
+        }
+
+        listEl.innerHTML = '';
+        listEl.appendChild(frag);
+
+        const pagBar = $('pagination-bar');
+        if (totalPages > 1) {
+          pagBar.classList.remove('hidden');
+          $('lbl-page-info').textContent = `Trang ${state.currentPage} / ${totalPages}`;
+          $('btn-prev-page').disabled = state.currentPage <= 1;
+          $('btn-next-page').disabled = state.currentPage >= totalPages;
+        } else {
+          pagBar.classList.add('hidden');
+        }
+      }
+
+      function buildExportText(format, bilingual) {
+        const isVtt = format === 'vtt';
+        const out = isVtt ? ['WEBVTT\n'] : [];
+        for (let i = 0; i < state.cues.length; i++) {
+          const c = state.cues[i];
+          const timeLine = `${formatTimeSRT(c.start, isVtt)} --> ${formatTimeSRT(c.end, isVtt)}`;
+          let text = c.vi && c.vi.trim() ? c.vi.trim() : c.orig;
+          if (bilingual && c.vi && c.vi.trim()) text = `${c.vi.trim()}\n${c.orig}`;
+          out.push(isVtt ? `${timeLine}\n${text}\n` : `${i + 1}\n${timeLine}\n${text}\n`);
+        }
+        return out.join('\n');
+      }
+
+      function downloadFile(filename, content) {
+        if (!state.cues.length) { showToast('Chưa có phụ đề để xuất.', 'warn'); return; }
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 200);
+        showToast('Đã tải xuống ' + filename, 'ok');
+      }
+
+      function getHistory() {
+        try {
+          const arr = JSON.parse(safeGet(STORAGE_KEYS.HISTORY, '[]'));
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) { return []; }
+      }
+
+      function saveProjectToHistory() {
+        if (!state.cues.length) return;
+        const list = getHistory();
+        const keyId = state.videoId || ('local_' + state.cues.length);
+        const entry = {
+          keyId,
+          videoId: state.videoId,
+          title: state.projectTitle || (state.videoId ? `YouTube: ${state.videoId}` : `Dự án (${state.cues.length} dòng)`),
+          updatedAt: Date.now(),
+          cues: state.cues
+        };
+        const filtered = list.filter(x => x.keyId !== keyId);
+        filtered.unshift(entry);
+        safeSet(STORAGE_KEYS.HISTORY, JSON.stringify(filtered.slice(0, 8)));
+        renderHistory();
+      }
+
+      function renderHistory() {
+        const list = getHistory();
+        $('badge-history-count').textContent = String(list.length);
+        const wrap = $('history-list');
+        if (!list.length) {
+          wrap.innerHTML = '<div class="muted">Chưa có dự án nào được lưu.</div>';
+          return;
+        }
+        wrap.innerHTML = '';
+        list.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'history-item';
+          const meta = document.createElement('div');
+          meta.className = 'history-meta';
+          const viCount = (item.cues || []).filter(c => c.vi && c.vi.trim()).length;
+          meta.innerHTML = `<div class="history-name"></div><div class="muted">${(item.cues || []).length} dòng • Đã dịch ${viCount}</div>`;
+          meta.querySelector('.history-name').textContent = item.title;
+
+          const btns = document.createElement('div');
+          btns.className = 'row';
+          btns.style.gap = '4px';
+
+          const btnOpen = document.createElement('button');
+          btnOpen.type = 'button';
+          btnOpen.className = 'btn-primary btn-sm';
+          btnOpen.textContent = 'Mở';
+          btnOpen.onclick = () => {
+            switchMainView('video');
+            state.videoId = item.videoId || '';
+            state.projectTitle = item.title;
+            state.cues = item.cues || [];
+            state.currentPage = 1;
+            state.activeCueIndex = -1;
+            if (state.videoId) {
+              $('input-yt-url').value = `https://www.youtube.com/watch?v=${state.videoId}`;
+              ensureYouTubeAPI(state.videoId);
+            }
+            renderSubtitleList();
+            $('panel-history').classList.add('hidden');
+            switchTab('tab-editor');
+            showToast('Đã mở lại dự án!', 'ok');
+          };
+
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'btn-danger btn-sm';
+          btnDel.textContent = 'Xóa';
+          btnDel.onclick = () => {
+            const updated = getHistory().filter((_, k) => k !== idx);
+            safeSet(STORAGE_KEYS.HISTORY, JSON.stringify(updated));
+            renderHistory();
+          };
+
+          btns.appendChild(btnOpen);
+          btns.appendChild(btnDel);
+          row.appendChild(meta);
+          row.appendChild(btns);
+          wrap.appendChild(row);
+        });
+      }
+
+      /* =====================================================
+         UI SWITCHING & INIT
+      ===================================================== */
+      function switchMainView(view) {
+        const isVideo = view === 'video';
+        $('section-video').classList.toggle('hidden', !isVideo);
+        $('section-text').classList.toggle('hidden', isVideo);
+        $('nav-video').classList.toggle('active', isVideo);
+        $('nav-text').classList.toggle('active', !isVideo);
+      }
+
+      function switchTab(tabId) {
+        ['tab-import', 'tab-translate', 'tab-editor'].forEach(id => {
+          $(id).classList.toggle('hidden', id !== tabId);
+        });
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
+        });
+      }
+
+      function syncProviderUI() {
+        const p = $('select-provider').value;
+        $('provider-note-free').classList.toggle('hidden', p !== 'free');
+        $('provider-box-groq').classList.toggle('hidden', p !== 'groq');
+        $('provider-box-gemini').classList.toggle('hidden', p !== 'gemini');
+        updateEngineBadge();
+      }
+
+      function loadSample(sample) {
+        switchMainView('video');
+        state.videoId = sample.videoId;
+        state.projectTitle = sample.title;
+        $('input-yt-url').value = `https://www.youtube.com/watch?v=${sample.videoId}`;
+        $('txt-raw-sub').value = sample.raw;
+        $('txt-context-note').value = sample.context;
+        state.cues = parseSubtitles(sample.raw);
+        state.currentPage = 1;
+        state.activeCueIndex = -1;
+        ensureYouTubeAPI(sample.videoId);
+        renderSubtitleList();
+        saveProjectToHistory();
+        switchTab('tab-translate');
+        showToast(`Đã nạp ${sample.title} (${state.cues.length} dòng). Bấm Dịch ngay!`, 'ok');
+      }
+
+      function initSettings() {
+        $('select-provider').value = safeGet(STORAGE_KEYS.PROVIDER, 'free');
+        $('input-groq-key').value = safeGet(STORAGE_KEYS.GROQ_KEY, '');
+        $('select-groq-model').value = safeGet(STORAGE_KEYS.GROQ_MODEL, 'llama-3.3-70b-versatile');
+        $('input-gemini-key').value = safeGet(STORAGE_KEYS.GEMINI_KEY, '');
+        const gModel = safeGet(STORAGE_KEYS.GEMINI_MODEL, 'gemini-2.5-flash');
+        if ([...$('select-gemini-model').options].some(o => o.value === gModel)) {
+          $('select-gemini-model').value = gModel;
+        }
+        $('input-batch-size').value = safeGet(STORAGE_KEYS.BATCH_SIZE, '20');
+        syncProviderUI();
+      }
+
+      // Bindings
+      $('nav-video').onclick = () => switchMainView('video');
+      $('nav-text').onclick = () => switchMainView('text');
+
+      $('btn-toggle-settings').onclick = () => {
+        $('panel-history').classList.add('hidden');
+        $('panel-settings').classList.toggle('hidden');
+      };
+      $('btn-open-engine-quick').onclick = () => {
+        $('panel-history').classList.add('hidden');
+        $('panel-settings').classList.toggle('hidden');
+      };
+      $('btn-close-settings').onclick = () => $('panel-settings').classList.add('hidden');
+
+      $('btn-toggle-history').onclick = () => {
+        $('panel-settings').classList.add('hidden');
+        $('panel-history').classList.toggle('hidden');
+        renderHistory();
+      };
+      $('btn-close-history').onclick = () => $('panel-history').classList.add('hidden');
+
+      $('select-provider').onchange = syncProviderUI;
+
+      $('btn-toggle-groq-vis').onclick = () => {
+        const inp = $('input-groq-key');
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        $('btn-toggle-groq-vis').textContent = show ? 'Ẩn' : 'Hiện';
+      };
+
+      $('btn-toggle-gemini-vis').onclick = () => {
+        const inp = $('input-gemini-key');
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        $('btn-toggle-gemini-vis').textContent = show ? 'Ẩn' : 'Hiện';
+      };
+
+      $('btn-save-settings').onclick = () => {
+        safeSet(STORAGE_KEYS.PROVIDER, $('select-provider').value);
+        safeSet(STORAGE_KEYS.GROQ_KEY, $('input-groq-key').value.trim());
+        safeSet(STORAGE_KEYS.GROQ_MODEL, $('select-groq-model').value);
+        safeSet(STORAGE_KEYS.GEMINI_KEY, $('input-gemini-key').value.trim());
+        safeSet(STORAGE_KEYS.GEMINI_MODEL, $('select-gemini-model').value);
+        safeSet(STORAGE_KEYS.BATCH_SIZE, $('input-batch-size').value);
+        updateEngineBadge();
+        showToast('Đã lưu cài đặt bộ dịch!', 'ok');
+      };
+
+      $('btn-test-engine').onclick = async () => {
+        const statusEl = $('api-test-status');
+        $('btn-save-settings').click();
+        statusEl.textContent = '⏳ Đang kiểm tra kết nối dịch...';
+        try {
+          const { provider } = getSettings();
+          let res = '';
+          if (provider === 'free') {
+            res = await translateFreeSingle('Hello world, how are you?', 'en', 'vi');
+          } else if (provider === 'groq') {
+            res = await callGroqAPI('Dịch ngắn gọn sang tiếng Việt: Hello world', false);
+          } else {
+            res = await callGeminiAPI('Dịch ngắn gọn sang tiếng Việt: Hello world', false);
+          }
+          statusEl.textContent = '✅ Hoạt động tốt! Kết quả thử: "' + res.trim().slice(0, 60) + '"';
+          showToast('Bộ dịch sẵn sàng hoạt động!', 'ok');
+        } catch (err) {
+          statusEl.textContent = '❌ Lỗi: ' + (err.message || err);
+          showToast('Kiểm tra thất bại.', 'err');
+        }
+      };
+
+      $('btn-clear-cache').onclick = () => {
+        try { localStorage.removeItem(STORAGE_KEYS.HISTORY); } catch (e) {}
+        renderHistory();
+        showToast('Đã xóa bộ nhớ tạm (giữ nguyên cài đặt).', 'ok');
+      };
+
+      $('btn-clear-history').onclick = () => {
+        safeSet(STORAGE_KEYS.HISTORY, '[]');
+        renderHistory();
+        showToast('Đã xóa toàn bộ lịch sử.', 'ok');
+      };
+
+      // Quick text translator bindings
+      $('btn-qt-translate').onclick = runQuickTextTranslate;
+      $('btn-qt-clear').onclick = () => {
+        $('qt-input').value = '';
+        $('qt-output').innerHTML = '<span class="muted">Bản dịch sẽ hiện ở đây...</span>';
+      };
+      $('btn-qt-copy').onclick = async () => {
+        const txt = $('qt-output').textContent.trim();
+        if (!txt || txt === 'Bản dịch sẽ hiện ở đây...') return showToast('Chưa có bản dịch để chép.', 'warn');
+        try {
+          await navigator.clipboard.writeText(txt);
+          showToast('Đã sao chép bản dịch!', 'ok');
+        } catch (e) {
+          showToast('Không thể tự sao chép, hãy chạm giữ để chép thủ công.', 'warn');
+        }
+      };
+
+      // Samples & Video
+      $('btn-header-sample').onclick = () => loadSample(SAMPLE_EN);
+      $('btn-demo-en').onclick = () => loadSample(SAMPLE_EN);
+      $('btn-demo-jp').onclick = () => loadSample(SAMPLE_JP);
+      $('btn-sample-en-tab').onclick = () => loadSample(SAMPLE_EN);
+      $('btn-sample-jp-tab').onclick = () => loadSample(SAMPLE_JP);
+
+      $('btn-load-video').onclick = () => {
+        const id = extractYouTubeId($('input-yt-url').value);
+        if (!id) { showToast('Link YouTube không hợp lệ.', 'err'); return; }
+        state.videoId = id;
+        state.projectTitle = `YouTube: ${id}`;
+        ensureYouTubeAPI(id);
+        showToast('Đã tải video YouTube!', 'ok');
+      };
+
+      // Display controls
+      $('chk-bilingual').onchange = () => { state.bilingual = $('chk-bilingual').checked; applyOverlayStyles(); };
+      $('btn-font-dec').onclick = () => { state.fontSize = Math.max(12, state.fontSize - 2); applyOverlayStyles(); };
+      $('btn-font-inc').onclick = () => { state.fontSize = Math.min(34, state.fontSize + 2); applyOverlayStyles(); };
+      $('range-opacity').oninput = () => { state.bgOpacity = parseInt($('range-opacity').value, 10) || 0; applyOverlayStyles(); };
+      document.querySelectorAll('[data-offset]').forEach(btn => {
+        btn.onclick = () => {
+          const val = parseFloat(btn.getAttribute('data-offset'));
+          state.offset = val === 0 ? 0 : Math.round((state.offset + val) * 10) / 10;
+          applyOverlayStyles();
+          updateSubtitleOverlayNow();
+        };
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.onclick = () => switchTab(btn.getAttribute('data-tab'));
+      });
+
+      // Import
+      $('file-sub-input').onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          $('txt-raw-sub').value = String(reader.result || '');
+          const cues = parseSubtitles($('txt-raw-sub').value);
+          if (!cues.length) { showToast('Không đọc được phụ đề trong tệp.', 'err'); return; }
+          state.cues = cues;
+          state.currentPage = 1;
+          state.activeCueIndex = -1;
+          renderSubtitleList();
+          saveProjectToHistory();
+          switchTab('tab-translate');
+          showToast(`Đã nạp ${cues.length} dòng từ ${file.name}!`, 'ok');
+        };
+        reader.readAsText(file, 'utf-8');
+        e.target.value = '';
+      };
+
+      $('btn-parse-sub').onclick = () => {
+        const cues = parseSubtitles($('txt-raw-sub').value);
+        if (!cues.length) { showToast('Ô nhập đang trống hoặc sai định dạng.', 'err'); return; }
+        state.cues = cues;
+        state.currentPage = 1;
+        state.activeCueIndex = -1;
+        renderSubtitleList();
+        saveProjectToHistory();
+        switchTab('tab-translate');
+        showToast(`Đã nạp ${cues.length} dòng! Bấm Dịch ngay.`, 'ok');
+      };
+      $('btn-clear-raw').onclick = () => { $('txt-raw-sub').value = ''; };
+
+      // Translate actions
+      $('btn-translate-all').onclick = () => translateCues(false);
+      $('btn-translate-missing').onclick = () => translateCues(true);
+      $('btn-stop-translate').onclick = () => {
+        state.isTranslating = false;
+        if (state.abortController) state.abortController.abort();
+      };
+
+      // Pagination & Replace & Export
+      $('btn-prev-page').onclick = () => { if (state.currentPage > 1) { state.currentPage--; renderSubtitleList(); } };
+      $('btn-next-page').onclick = () => {
+        const totalPages = Math.ceil(state.cues.length / PAGE_SIZE);
+        if (state.currentPage < totalPages) { state.currentPage++; renderSubtitleList(); }
+      };
+
+      $('btn-replace-all').onclick = () => {
+        const findStr = $('input-find').value;
+        const repStr = $('input-replace').value;
+        if (!findStr) return showToast('Nhập từ cần tìm trước.', 'warn');
+        state.undoSnapshot = state.cues.map(c => c.vi);
+        let count = 0;
+        for (let i = 0; i < state.cues.length; i++) {
+          if (state.cues[i].vi && state.cues[i].vi.indexOf(findStr) !== -1) {
+            state.cues[i].vi = state.cues[i].vi.split(findStr).join(repStr);
+            count++;
+          }
+        }
+        if (count > 0) {
+          $('btn-undo-replace').classList.remove('hidden');
+          renderSubtitleList();
+          if (state.activeCueIndex >= 0) renderOverlayCue(state.activeCueIndex);
+          saveProjectToHistory();
+          showToast(`Đã thay trong ${count} dòng.`, 'ok');
+        } else {
+          state.undoSnapshot = null;
+          showToast('Không tìm thấy từ đó.', 'warn');
+        }
+      };
+
+      $('btn-undo-replace').onclick = () => {
+        if (!state.undoSnapshot) return;
+        for (let i = 0; i < state.cues.length; i++) {
+          if (state.undoSnapshot[i] !== undefined) state.cues[i].vi = state.undoSnapshot[i];
+        }
+        state.undoSnapshot = null;
+        $('btn-undo-replace').classList.add('hidden');
+        renderSubtitleList();
+        if (state.activeCueIndex >= 0) renderOverlayCue(state.activeCueIndex);
+        saveProjectToHistory();
+        showToast('Đã hoàn tác.', 'ok');
+      };
+
+      $('btn-export-srt-vi').onclick = () => downloadFile('subviet.srt', buildExportText('srt', false));
+      $('btn-export-srt-bi').onclick = () => downloadFile('subviet_songngu.srt', buildExportText('srt', true));
+      $('btn-export-vtt-vi').onclick = () => downloadFile('subviet.vtt', buildExportText('vtt', false));
+      $('btn-copy-vi').onclick = async () => {
+        if (!state.cues.length) return showToast('Chưa có phụ đề.', 'warn');
+        try {
+          await navigator.clipboard.writeText(state.cues.map(c => c.vi || c.orig).join('\n'));
+          showToast('Đã sao chép toàn bộ sub Việt!', 'ok');
+        } catch (e) {
+          showToast('Hãy dùng nút Xuất .SRT nếu trình duyệt chặn chép.', 'warn');
+        }
+      };
+
+      // Boot
+      initSettings();
+      applyOverlayStyles();
+      renderHistory();
+      renderSubtitleList();
+    })();
+  </script>
+</body>
+</html>
